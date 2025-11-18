@@ -1,17 +1,21 @@
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { PureComponent } from 'react';
 import { PhotosOfTheDay } from './components/photos-of-the-day';
 import { getPhotosOfTheDayService, PhotoOfTheDay } from './services/get-photo-of-the-day-service';
+import { SearchSection } from './components/search-section';
+import { searchPhotosService, PhotoOfSearchResult } from './services/search-photos-service';
 
 interface AppState {
   photosOfTheDay: PhotoOfTheDay[]
+  searchResult: PhotoOfSearchResult[]
 }
 
 export default class App extends PureComponent {
   state: AppState = {
-    photosOfTheDay: []
+    photosOfTheDay: [],
+    searchResult: [],
   }
-
+  
   componentDidMount(): void {
     getPhotosOfTheDayService().then(result => {
       this.setState({
@@ -20,11 +24,29 @@ export default class App extends PureComponent {
     })
   }
 
+  handleSearch = (params: { search: string; year: number }) => {
+    searchPhotosService({ query: params.search, year: params.year }).then(result => {
+      this.setState({
+        searchResult: result
+      })
+    })
+  }
+
   render() {
     return (
-      <View style={{ backgroundColor: '#18181b' }}>
+      <View style={{ flex: 1, backgroundColor: '#18181b' }}>
         <View style={{ padding: 16 }}>
           <PhotosOfTheDay photosOfTheDay={this.state.photosOfTheDay} />
+        </View>
+
+        <View style={{ paddingBottom: 16, paddingHorizontal: 16 }}>
+          <SearchSection onSearch={this.handleSearch} />
+        </View>
+
+        <View>
+          {this.state.searchResult.map(item => (
+            <Text>{item.title}</Text>
+          ))}
         </View>
       </View>
     );
