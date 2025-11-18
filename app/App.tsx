@@ -1,20 +1,32 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import { PureComponent } from 'react';
+import { PhotosOfTheDay } from './components/photos-of-the-day';
+import { getPhotosOfTheDayService, PhotoOfTheDay } from './services/get-photo-of-the-day-service';
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-
-    </View>
-  );
+interface AppState {
+  photosOfTheDay: PhotoOfTheDay[]
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    gap: 16,
-    padding: 16,
-    backgroundColor: '#18181b',
-    fontFamily: 'Arial',
-    color: '#fff'
-  },
-});
+export default class App extends PureComponent {
+  state: AppState = {
+    photosOfTheDay: []
+  }
+
+  componentDidMount(): void {
+    getPhotosOfTheDayService().then(result => {
+      this.setState({
+        photosOfTheDay: result
+      })
+    })
+  }
+
+  render() {
+    return (
+      <View style={{ backgroundColor: '#18181b' }}>
+        <View style={{ padding: 16 }}>
+          <PhotosOfTheDay photosOfTheDay={this.state.photosOfTheDay} />
+        </View>
+      </View>
+    );
+  }
+}
